@@ -3,7 +3,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../services/auth_service.dart';
 
-/// Autenticação Supabase. O inventário mantém-se local nesta etapa do MVP.
+/// Autenticação Supabase. O inventário real está associado às famílias remotas.
 class SupabaseAccessScreen extends StatefulWidget {
   const SupabaseAccessScreen({super.key});
 
@@ -147,8 +147,8 @@ class _SupabaseAccessScreenState extends State<SupabaseAccessScreen> {
                     ),
                     const SizedBox(height: 20),
                     const Text(
-                      'O login e as famílias usam o Supabase. '
-                      'O inventário de demonstração continua disponível separadamente.',
+                      'O login, as famílias e o inventário real usam o Supabase. '
+                      'A demonstração local continua disponível à parte.',
                       textAlign: TextAlign.center,
                       style: TextStyle(fontSize: 12, color: Color(0xFF707781)),
                     ),

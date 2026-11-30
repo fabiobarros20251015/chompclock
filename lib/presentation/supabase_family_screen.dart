@@ -4,6 +4,7 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import '../app/theme.dart';
 import '../services/family_service.dart';
 import 'common.dart';
+import 'supabase_inventory_screen.dart';
 
 /// Primeiro ecrã após o login real. Só apresenta dados lidos do Supabase.
 /// O inventário local de demonstração é uma área independente.
@@ -216,8 +217,19 @@ class _SupabaseFamilyScreenState extends State<SupabaseFamilyScreen> {
                         ? 'Administrador'
                         : membro.podeEditarInventario ? 'Membro · edição' : 'Membro · consulta',
                   ),
-              const InfoBox('A família e os membros apresentados vêm do Supabase. '
-                  'A ligação do inventário real será feita na próxima etapa.'),
+              const SizedBox(height: 12),
+              FilledButton.icon(
+                onPressed: () => Navigator.of(context).push<void>(
+                  MaterialPageRoute<void>(
+                    builder: (_) => SupabaseInventoryScreen(familia: atual),
+                  ),
+                ),
+                icon: const Icon(Icons.inventory_2_outlined),
+                label: const Text('Abrir inventário real'),
+              ),
+              const SizedBox(height: 9),
+              const InfoBox('Os alimentos guardados aqui ficam no Supabase. '
+                  'O inventário de demonstração continua separado.'),
             ],
             const SizedBox(height: 14),
             if (!_mostrarFormulario)
