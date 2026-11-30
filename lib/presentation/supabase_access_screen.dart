@@ -147,8 +147,8 @@ class _SupabaseAccessScreenState extends State<SupabaseAccessScreen> {
                     ),
                     const SizedBox(height: 20),
                     const Text(
-                      'Nesta etapa, o login usa Supabase Auth. Depois de entrares, '
-                      'o inventário continua a usar os perfis locais de demonstração.',
+                      'O login e as famílias usam o Supabase. '
+                      'O inventário de demonstração continua disponível separadamente.',
                       textAlign: TextAlign.center,
                       style: TextStyle(fontSize: 12, color: Color(0xFF707781)),
                     ),

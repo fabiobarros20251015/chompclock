@@ -5,6 +5,7 @@ import 'package:flutter_localizations/flutter_localizations.dart';
 import '../application/app_controller.dart';
 import '../presentation/access_screen.dart';
 import '../presentation/supabase_access_screen.dart';
+import '../presentation/supabase_family_screen.dart';
 import '../presentation/home_screen.dart';
 import '../presentation/inventory_screens.dart';
 import '../presentation/shopping_screens.dart';
@@ -26,21 +27,44 @@ class ChompClockApp extends StatelessWidget {
       home: const SessionGate()));
 }
 
+/// O utilizador autenticado vê primeiro as suas famílias reais no Supabase.
+/// A demonstração local continua acessível, mas fica explicitamente separada.
 class SessionGate extends StatelessWidget {
   const SessionGate({super.key});
+
   @override
   Widget build(BuildContext context) {
-    final app = AppScope.of(context);
     return StreamBuilder<AuthState>(
       stream: Supabase.instance.client.auth.onAuthStateChange,
       builder: (context, snapshot) {
         final session = Supabase.instance.client.auth.currentSession;
         if (session == null) return const SupabaseAccessScreen();
-        // A sessão é real, mas o inventário continua local nesta fase.
-        if (app.user == null || app.family == null) return const AccessScreen();
-        return MainShell(key: ValueKey(app.user!.id));
+        return AuthenticatedArea(key: ValueKey(session.user.id));
       },
     );
+  }
+}
+
+class AuthenticatedArea extends StatefulWidget {
+  const AuthenticatedArea({super.key});
+
+  @override
+  State<AuthenticatedArea> createState() => _AuthenticatedAreaState();
+}
+
+class _AuthenticatedAreaState extends State<AuthenticatedArea> {
+  bool modoDemo = false;
+
+  @override
+  Widget build(BuildContext context) {
+    if (!modoDemo) {
+      return SupabaseFamilyScreen(
+        onOpenDemo: () => setState(() => modoDemo = true),
+      );
+    }
+    final app = AppScope.of(context);
+    if (app.user == null || app.family == null) return const AccessScreen();
+    return const MainShell();
   }
 }
 

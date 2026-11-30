@@ -4,6 +4,7 @@ import 'package:flutter/services.dart';
 import '../app/app_scope.dart';
 import 'common.dart';
 import 'family_screens.dart';
+import 'supabase_family_screen.dart';
 import 'alerts_history_screens.dart';
 
 class ProfileScreen extends StatelessWidget {
@@ -13,7 +14,11 @@ class ProfileScreen extends StatelessWidget {
     final app = AppScope.of(context);
     return FeaturePage(title: 'Perfil e família', body: ContentList(children: [
       SectionHeading(app.user?.nome ?? 'Perfil', subtitle: app.user?.email),
-      const InfoBox('Demonstração local. Os perfis de teste não são contas autenticadas.'),
+      const InfoBox('Este é um perfil de demonstração local, separado da tua conta autenticada no Supabase.'),
+      ActionCard(title: 'Famílias no Supabase',
+        subtitle: 'Consultar os dados reais associados à tua conta',
+        onTap: () => Navigator.push(context, MaterialPageRoute<void>(
+          builder: (_) => const SupabaseFamilyScreen()))),
       ActionCard(title: app.family?.nome ?? 'Família', subtitle: 'Membros, convites e locais',
         onTap: () => Navigator.push(context, MaterialPageRoute<void>(builder: (_) => const FamilyScreen()))),
       ActionCard(title: 'Histórico alimentar', subtitle: 'Quem registou consumo ou desperdício',

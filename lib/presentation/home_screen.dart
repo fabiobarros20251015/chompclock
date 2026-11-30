@@ -31,7 +31,7 @@ class HomeScreen extends StatelessWidget {
       FilledButton(onPressed: !app.canEdit || app.saving ? null : () => Navigator.push(context,
         MaterialPageRoute<void>(builder: (_) => const LotFormScreen())), child: const Text('Adicionar alimento')),
       const SizedBox(height: 18),
-      Text('Demonstração local · Sem ligação à API/MySQL', style: Theme.of(context).textTheme.bodySmall),
+      Text('Inventário de demonstração local · Sem sincronização com o Supabase', style: Theme.of(context).textTheme.bodySmall),
     ]);
   }
 }
