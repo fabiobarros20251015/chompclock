@@ -1,0 +1,16 @@
+{
+  "project": "ChompClock",
+  "version": "0.1.0",
+  "date": "2026-11-10",
+  "dart_files": 21,
+  "authored_unit_tests": 28,
+  "authored_widget_tests": 4,
+  "static_lexical_and_import_checks": "passed",
+  "yaml_json_parse": "passed",
+  "shell_syntax": "passed",
+  "sql_reference_sha256": "9713d06ece237851a3b348a43a85b1a166633d7e02711f7e83682a0ffba9dd72",
+  "flutter_analyze": "not_run_sdk_unavailable",
+  "flutter_test": "not_run_sdk_unavailable",
+  "platform_builds": "not_run_sdk_unavailable",
+  "issues": []
+}
