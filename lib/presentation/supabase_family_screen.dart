@@ -6,12 +6,9 @@ import '../services/family_service.dart';
 import 'common.dart';
 import 'supabase_inventory_screen.dart';
 
-/// Primeiro ecrã após o login real. Só apresenta dados lidos do Supabase.
-/// O inventário local de demonstração é uma área independente.
+/// Lista de famílias associadas à conta autenticada.
 class SupabaseFamilyScreen extends StatefulWidget {
-  final VoidCallback? onOpenDemo;
-
-  const SupabaseFamilyScreen({super.key, this.onOpenDemo});
+  const SupabaseFamilyScreen({super.key});
 
   @override
   State<SupabaseFamilyScreen> createState() => _SupabaseFamilyScreenState();
@@ -81,7 +78,7 @@ class _SupabaseFamilyScreenState extends State<SupabaseFamilyScreen> {
     } catch (_) {
       if (!mounted) return;
       setState(() {
-        _erro = 'Não foi possível comunicar com o Supabase. Verifica a ligação e tenta novamente.';
+        _erro = 'Não foi possível carregar as famílias. Verifica a ligação e tenta novamente.';
         _aCarregar = false;
       });
     }
@@ -120,7 +117,7 @@ class _SupabaseFamilyScreenState extends State<SupabaseFamilyScreen> {
       await _carregar(selecionarId: novaId);
       if (!mounted) return;
       ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
-        content: Text('Família criada e guardada no Supabase.'),
+        content: Text('Família criada com sucesso.'),
       ));
     } on PostgrestException catch (e) {
       if (!mounted) return;
@@ -225,11 +222,9 @@ class _SupabaseFamilyScreenState extends State<SupabaseFamilyScreen> {
                   ),
                 ),
                 icon: const Icon(Icons.inventory_2_outlined),
-                label: const Text('Abrir inventário real'),
+                label: const Text('Abrir inventário'),
               ),
               const SizedBox(height: 9),
-              const InfoBox('Os alimentos guardados aqui ficam no Supabase. '
-                  'O inventário de demonstração continua separado.'),
             ],
             const SizedBox(height: 14),
             if (!_mostrarFormulario)
@@ -258,7 +253,7 @@ class _SupabaseFamilyScreenState extends State<SupabaseFamilyScreen> {
                   FilledButton.icon(
                     onPressed: _aCriar ? null : _criarFamilia,
                     icon: const Icon(Icons.home_outlined),
-                    label: Text(_aCriar ? 'A guardar...' : 'Criar família no Supabase'),
+                    label: Text(_aCriar ? 'A guardar...' : 'Criar família'),
                   ),
                   if (_familias.isNotEmpty)
                     TextButton(
@@ -268,17 +263,6 @@ class _SupabaseFamilyScreenState extends State<SupabaseFamilyScreen> {
                 ],
               )),
             ],
-          ],
-          if (widget.onOpenDemo != null) ...[
-            const SizedBox(height: 30),
-            const SectionHeading('Demonstração do inventário'),
-            const InfoBox('Os alimentos da versão 0.1 ainda estão guardados apenas no dispositivo. '
-                'Os perfis de demonstração não correspondem às contas reais do Supabase.'),
-            OutlinedButton.icon(
-              onPressed: widget.onOpenDemo,
-              icon: const Icon(Icons.science_outlined),
-              label: const Text('Abrir demonstração local'),
-            ),
           ],
         ]),
       ),

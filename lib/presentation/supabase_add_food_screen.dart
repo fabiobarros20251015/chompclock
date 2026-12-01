@@ -200,7 +200,7 @@ class _SupabaseAddFoodScreenState extends State<SupabaseAddFoodScreen> {
             ),
             const SizedBox(height: 14),
             DropdownButtonFormField<int>(
-              value: _categoriaId,
+              initialValue: _categoriaId,
               isExpanded: true,
               decoration: const InputDecoration(labelText: 'Categoria'),
               items: _categorias.map((c) => DropdownMenuItem<int>(
@@ -219,7 +219,7 @@ class _SupabaseAddFoodScreenState extends State<SupabaseAddFoodScreen> {
               )),
               const SizedBox(width: 10),
               Expanded(flex: 2, child: DropdownButtonFormField<String>(
-                value: _unidade,
+                initialValue: _unidade,
                 decoration: const InputDecoration(labelText: 'Unidade'),
                 items: const [
                   DropdownMenuItem(value: 'unidade', child: Text('Unidade')),
@@ -235,7 +235,7 @@ class _SupabaseAddFoodScreenState extends State<SupabaseAddFoodScreen> {
             ]),
             const SizedBox(height: 14),
             DropdownButtonFormField<int>(
-              value: _localId,
+              initialValue: _localId,
               isExpanded: true,
               decoration: const InputDecoration(labelText: 'Local de armazenamento'),
               items: _locais.map((l) => DropdownMenuItem<int>(
@@ -272,7 +272,7 @@ class _SupabaseAddFoodScreenState extends State<SupabaseAddFoodScreen> {
               icon: const Icon(Icons.save_outlined),
               label: Padding(
                 padding: const EdgeInsets.symmetric(vertical: 13),
-                child: Text(_aGuardar ? 'A guardar...' : 'Guardar no Supabase'),
+                child: Text(_aGuardar ? 'A guardar...' : 'Guardar alimento'),
               ),
             ),
             const SizedBox(height: 20),

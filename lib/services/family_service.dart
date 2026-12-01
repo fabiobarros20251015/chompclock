@@ -1,6 +1,6 @@
 import 'package:supabase_flutter/supabase_flutter.dart';
 
-/// Família real no Supabase, distinta das famílias locais de demonstração.
+/// Família do utilizador autenticado, consultada no Supabase.
 class FamiliaRemota {
   final int id;
   final String nome;

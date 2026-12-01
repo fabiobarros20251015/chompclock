@@ -6,8 +6,10 @@ import '../services/family_service.dart';
 import '../services/inventory_service.dart';
 import 'common.dart';
 import 'supabase_add_food_screen.dart';
+import 'supabase_food_detail_screen.dart';
+import 'supabase_inventory_history_screen.dart';
 
-/// Inventário REAL de uma família no Supabase (não utiliza dados de demonstração).
+/// Inventário da família, com dados persistidos no Supabase.
 class SupabaseInventoryScreen extends StatefulWidget {
   final FamiliaRemota familia;
 
@@ -78,8 +80,28 @@ class _SupabaseInventoryScreenState extends State<SupabaseInventoryScreen> {
     await _carregar();
     if (!mounted) return;
     ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
-      content: Text('Alimento guardado no Supabase.'),
+      content: Text('Alimento adicionado ao inventário.'),
     ));
+  }
+
+  Future<void> _abrirDetalhe(ItemInventarioRemoto item) async {
+    await Navigator.of(context).push<void>(
+      MaterialPageRoute<void>(builder: (_) => SupabaseFoodDetailScreen(
+        familia: widget.familia, item: item,
+      )),
+    );
+    // O stock pode ter mudado noutra página ou noutro telemóvel.
+    if (!mounted) return;
+    await _carregar();
+  }
+
+  Future<void> _abrirHistorico() async {
+    await Navigator.of(context).push<void>(
+      MaterialPageRoute<void>(builder: (_) =>
+        SupabaseInventoryHistoryScreen(familia: widget.familia)),
+    );
+    if (!mounted) return;
+    await _carregar();
   }
 
   String _quantidade(ItemInventarioRemoto item) {
@@ -151,7 +173,7 @@ class _SupabaseInventoryScreenState extends State<SupabaseInventoryScreen> {
       body: SafeArea(
         child: ContentList(children: [
           SectionHeading('Alimentos de ${widget.familia.nome}',
-            subtitle: 'Inventário partilhado guardado no Supabase'),
+            subtitle: 'Inventário partilhado da família'),
           if (_aCarregar) ...[
             const SizedBox(height: 44),
             const Center(child: CircularProgressIndicator()),
@@ -173,10 +195,16 @@ class _SupabaseInventoryScreenState extends State<SupabaseInventoryScreen> {
             ])),
             if (!_podeEditar)
               const InfoBox('Tens permissão para consultar esta família. '
-                  'Apenas membros com permissão de edição podem adicionar alimentos.'),
+                  'Apenas membros autorizados podem alterar o inventário.'),
+            OutlinedButton.icon(
+              onPressed: _abrirHistorico,
+              icon: const Icon(Icons.history),
+              label: const Text('Ver histórico da família'),
+            ),
+            const SizedBox(height: 18),
             if (_itens.isEmpty)
               const EmptyState('Inventário vazio',
-                  'Adiciona o primeiro alimento para o veres aqui e no Supabase.'),
+                  'Adiciona o primeiro alimento para começares o inventário.'),
             if (_itens.isNotEmpty) ...[
               TextField(
                 controller: _pesquisa,
@@ -191,7 +219,7 @@ class _SupabaseInventoryScreenState extends State<SupabaseInventoryScreen> {
                 const EmptyState('Sem resultados',
                     'Experimenta outro nome, categoria ou local.'),
               for (final item in visiveis)
-                SurfaceCard(child: Column(
+                SurfaceCard(onTap: () => _abrirDetalhe(item), child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Row(children: [
@@ -212,6 +240,9 @@ class _SupabaseInventoryScreenState extends State<SupabaseInventoryScreen> {
                           '${item.precoTotal!.toStringAsFixed(2).replaceAll('.', ',')} €',
                         style: Theme.of(context).textTheme.bodySmall),
                     ],
+                    const SizedBox(height: 10),
+                    Text('Abrir detalhe e movimentos  ›',
+                      style: Theme.of(context).textTheme.bodySmall),
                   ],
                 )),
             ],

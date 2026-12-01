@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import '../app/theme.dart';
-import '../domain/models.dart';
 
 class SectionHeading extends StatelessWidget {
   final String title;
@@ -111,59 +110,3 @@ class EmptyState extends StatelessWidget {
         style: Theme.of(context).textTheme.bodySmall)]));
 }
 
-class ChoiceField<T> extends StatelessWidget {
-  final String label;
-  final T value;
-  final Map<T, String> options;
-  final ValueChanged<T>? onChanged;
-  const ChoiceField({super.key, required this.label, required this.value,
-    required this.options, required this.onChanged});
-  @override
-  Widget build(BuildContext context) => Padding(padding: const EdgeInsets.only(bottom: 16),
-    child: InputDecorator(decoration: InputDecoration(labelText: label, enabled: onChanged != null),
-      child: DropdownButtonHideUnderline(child: DropdownButton<T>(
-        isExpanded: true, isDense: true, value: value,
-        items: options.entries.map((e) => DropdownMenuItem<T>(value: e.key,
-          child: Text(e.value, overflow: TextOverflow.ellipsis))).toList(),
-        onChanged: onChanged == null ? null : (v) { if (v != null) onChanged!(v); },
-      ))));
-}
-
-Future<bool> perform(BuildContext context, Future<void> Function() operation, {String? success}) async {
-  try {
-    await operation();
-    if (context.mounted && success != null) {
-      ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(success)));
-    }
-    return true;
-  } on DomainException catch (e) {
-    if (context.mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text(e.message)));
-  } catch (_) {
-    if (context.mounted) {
-      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
-        content: Text('Não foi possível guardar. A alteração não foi aplicada.')));
-    }
-  }
-  return false;
-}
-
-Future<bool> askConfirmation(BuildContext context, String title, String message,
-    {String confirmLabel = 'Confirmar'}) async => await showDialog<bool>(context: context,
-      builder: (c) => AlertDialog(title: Text(title), content: Text(message), actions: [
-        TextButton(onPressed: () => Navigator.pop(c, false), child: const Text('Cancelar')),
-        FilledButton(onPressed: () => Navigator.pop(c, true), child: Text(confirmLabel)),
-      ])) ?? false;
-
-Future<String?> askText(BuildContext context, String title, String label) async {
-  final controller = TextEditingController();
-  final answer = await showDialog<String>(context: context, builder: (c) => AlertDialog(
-    title: Text(title), content: TextField(controller: controller, autofocus: true,
-      maxLength: 100, decoration: InputDecoration(labelText: label)), actions: [
-      TextButton(onPressed: () => Navigator.pop(c), child: const Text('Cancelar')),
-      FilledButton(onPressed: () => Navigator.pop(c, controller.text.trim()), child: const Text('Guardar')),
-    ]));
-  // O diálogo termina a animação antes de o controlador ser descartado.
-  await Future<void>.delayed(const Duration(milliseconds: 250));
-  controller.dispose();
-  return answer;
-}

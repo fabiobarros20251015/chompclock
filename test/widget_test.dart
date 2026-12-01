@@ -1,67 +1,80 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:chompclock/app/chompclock_app.dart';
-import 'package:chompclock/application/app_controller.dart';
-import 'package:chompclock/data/app_repository.dart';
-import 'package:chompclock/data/demo_seed.dart';
 
+import 'package:chompclock/app/theme.dart';
+import 'package:chompclock/presentation/common.dart';
+
+// Testes de interface independentes do Supabase.
+// Os testes antigos dependiam de um controlador da demonstração local.
 void main() {
-  Future<AppController> controller({int? user}) async {
-    final now = DateTime(2026, 11, 10, 10);
-    final app = AppController(MemoryAppRepository(createDemoState(now: now)), clock: () => now);
-    await app.initialize();
-    if (user != null) await app.selectDemoUser(user);
-    return app;
-  }
+  testWidgets('A página mostra o título e o conteúdo', (tester) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: buildTheme(),
+        home: const FeaturePage(
+          title: 'Inventário',
+          body: Center(child: Text('Alimentos da família')),
+        ),
+      ),
+    );
 
-  testWidgets('entrada identifica demonstração local', (tester) async {
-    final app = await controller();
-    await tester.pumpWidget(ChompClockApp(controller: app));
-    await tester.pumpAndSettle();
-    expect(find.text('Experimentar a aplicação'), findsOneWidget);
-    expect(find.textContaining('Não há autenticação real'), findsOneWidget);
-    expect(tester.takeException(), isNull);
-    await tester.pumpWidget(const SizedBox.shrink());
-    app.dispose();
+    expect(find.text('Inventário'), findsOneWidget);
+    expect(find.text('Alimentos da família'), findsOneWidget);
   });
 
-  testWidgets('navega para formulário de alimento', (tester) async {
-    final app = await controller(user: 1);
-    await tester.pumpWidget(ChompClockApp(controller: app));
-    await tester.pumpAndSettle();
-    final button = find.widgetWithText(FilledButton, 'Adicionar alimento');
-    await tester.ensureVisible(button);
-    await tester.tap(button);
-    await tester.pumpAndSettle();
-    expect(find.text('Regista o que compraste'), findsOneWidget);
-    expect(find.text('Guardar alimento'), findsOneWidget);
-    expect(tester.takeException(), isNull);
-    await tester.pumpWidget(const SizedBox.shrink());
-    app.dispose();
+  testWidgets('O cartão executa a ação ao tocar', (tester) async {
+    var toques = 0;
+
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: buildTheme(),
+        home: Scaffold(
+          body: ActionCard(
+            title: 'Lista de compras',
+            subtitle: 'Produtos que faltam',
+            onTap: () => toques++,
+          ),
+        ),
+      ),
+    );
+
+    await tester.tap(find.text('Lista de compras'));
+    await tester.pump();
+
+    expect(toques, 1);
   });
 
-  testWidgets('membro de consulta tem botão de escrita desativado', (tester) async {
-    final app = await controller(user: 3);
-    await tester.pumpWidget(ChompClockApp(controller: app));
-    await tester.pumpAndSettle();
-    final button = tester.widget<FilledButton>(find.widgetWithText(FilledButton, 'Adicionar alimento'));
-    expect(button.onPressed, isNull);
-    expect(tester.takeException(), isNull);
-    await tester.pumpWidget(const SizedBox.shrink());
-    app.dispose();
+  testWidgets('O aviso informativo mostra a mensagem', (tester) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: buildTheme(),
+        home: const Scaffold(
+          body: InfoBox('Validade próxima do fim'),
+        ),
+      ),
+    );
+
+    expect(find.text('Validade próxima do fim'), findsOneWidget);
+    expect(find.byIcon(Icons.info_outline), findsOneWidget);
   });
 
-  testWidgets('ecrã inicial adapta-se a 320 px', (tester) async {
-    tester.view.physicalSize = const Size(320, 740);
-    tester.view.devicePixelRatio = 1;
-    addTearDown(tester.view.resetPhysicalSize);
-    addTearDown(tester.view.resetDevicePixelRatio);
-    final app = await controller(user: 1);
-    await tester.pumpWidget(ChompClockApp(controller: app));
-    await tester.pumpAndSettle();
-    expect(find.text('O que há em casa?'), findsOneWidget);
-    expect(tester.takeException(), isNull);
-    await tester.pumpWidget(const SizedBox.shrink());
-    app.dispose();
+  testWidgets('O estado vazio apresenta título e descrição', (tester) async {
+    await tester.pumpWidget(
+      MaterialApp(
+        theme: buildTheme(),
+        home: const Scaffold(
+          body: EmptyState(
+            'Sem alimentos',
+            'Adiciona o primeiro alimento ao inventário.',
+          ),
+        ),
+      ),
+    );
+
+    expect(find.text('Sem alimentos'), findsOneWidget);
+    expect(
+      find.text('Adiciona o primeiro alimento ao inventário.'),
+      findsOneWidget,
+    );
   });
 }

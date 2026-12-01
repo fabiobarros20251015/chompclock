@@ -13,8 +13,7 @@ class CategoriaRemota {
       );
 }
 
-
-/// Local de armazenamento pertencente a uma família
+/// Local de armazenamento pertencente a uma família.
 class LocalRemoto {
   final int id;
   final String nome;
@@ -36,6 +35,7 @@ class ItemInventarioRemoto {
   final String categoria;
   final String unidade;
   final String local;
+  final int localId;
   final double quantidade;
   final DateTime? validade;
   final double? precoTotal;
@@ -48,6 +48,7 @@ class ItemInventarioRemoto {
     required this.categoria,
     required this.unidade,
     required this.local,
+    required this.localId,
     required this.quantidade,
     required this.validade,
     required this.precoTotal,
@@ -66,6 +67,7 @@ class ItemInventarioRemoto {
       categoria: json['categoria'] as String,
       unidade: json['unidade_medida'] as String,
       local: json['local'] as String,
+      localId: (json['id_local'] as num).toInt(),
       quantidade: decimal(json['quantidade_atual'])!,
       validade: rawValidade == null ? null : DateTime.parse(rawValidade),
       precoTotal: decimal(json['preco_total']),
@@ -85,6 +87,58 @@ class ItemInventarioRemoto {
     final diaValidade = DateTime.utc(data.year, data.month, data.day);
     return diaValidade.difference(diaDeHoje).inDays;
   }
+}
+
+/// Motivo de desperdício definido no catálogo da base de dados.
+class MotivoDesperdicioRemoto {
+  final int id;
+  final String descricao;
+
+  const MotivoDesperdicioRemoto({required this.id, required this.descricao});
+
+  factory MotivoDesperdicioRemoto.fromJson(Map<String, dynamic> json) =>
+      MotivoDesperdicioRemoto(
+        id: (json['id_motivo'] as num).toInt(),
+        descricao: json['descricao'] as String,
+      );
+}
+
+/// Movimento guardado em movimentos_inventario com autor e motivo.
+class MovimentoInventarioRemoto {
+  final int id;
+  final int itemId;
+  final String produto;
+  final String unidade;
+  final String tipo;
+  final double quantidade;
+  final DateTime registadoEm;
+  final String utilizador;
+  final String? motivo;
+
+  const MovimentoInventarioRemoto({
+    required this.id,
+    required this.itemId,
+    required this.produto,
+    required this.unidade,
+    required this.tipo,
+    required this.quantidade,
+    required this.registadoEm,
+    required this.utilizador,
+    required this.motivo,
+  });
+
+  factory MovimentoInventarioRemoto.fromJson(Map<String, dynamic> json) =>
+      MovimentoInventarioRemoto(
+        id: (json['id_movimento'] as num).toInt(),
+        itemId: (json['id_item'] as num).toInt(),
+        produto: json['produto'] as String,
+        unidade: json['unidade_medida'] as String,
+        tipo: json['tipo'] as String,
+        quantidade: double.parse(json['quantidade'].toString()),
+        registadoEm: DateTime.parse(json['registado_em'].toString()),
+        utilizador: json['utilizador'] as String,
+        motivo: json['motivo'] as String?,
+      );
 }
 
 /// Lê e regista inventário real usando RPCs autorizados na base de dados.
@@ -160,6 +214,95 @@ class InventoryService {
       'p_preco_total': precoTotal,
     });
     return (result as num).toInt();
+  }
+
+  /// Obtém os motivos apresentados ao registar desperdício.
+  Future<List<MotivoDesperdicioRemoto>> listarMotivosDesperdicio() async {
+    final result = await _client.rpc('cc_listar_motivos_desperdicio');
+    return _rows(result)
+        .map(MotivoDesperdicioRemoto.fromJson)
+        .toList(growable: false);
+  }
+
+  /// Devolve os últimos 100 movimentos da família ou de um lote.
+  Future<List<MovimentoInventarioRemoto>> listarHistorico(
+    int familiaId, {int? itemId}) async {
+    final result = await _client.rpc('cc_listar_historico', params: {
+      'p_id_familia': familiaId,
+      'p_id_item': itemId,
+    });
+    return _rows(result)
+        .map(MovimentoInventarioRemoto.fromJson)
+        .toList(growable: false);
+  }
+
+  /// Consome parte ou todo o lote e regista o movimento numa transação SQL.
+  Future<int> registarConsumo({
+    required int familiaId,
+    required int itemId,
+    required double quantidade,
+  }) async {
+    _validarQuantidadeSaida(quantidade);
+    final result = await _client.rpc('cc_registar_consumo', params: {
+      'p_id_familia': familiaId,
+      'p_id_item': itemId,
+      'p_quantidade': quantidade,
+    });
+    return (result as num).toInt();
+  }
+
+  /// Regista perda de stock com motivo obrigatório e autoria auditável.
+  Future<int> registarDesperdicio({
+    required int familiaId,
+    required int itemId,
+    required double quantidade,
+    required int motivoId,
+  }) async {
+    _validarQuantidadeSaida(quantidade);
+    final result = await _client.rpc('cc_registar_desperdicio', params: {
+      'p_id_familia': familiaId,
+      'p_id_item': itemId,
+      'p_quantidade': quantidade,
+      'p_id_motivo': motivoId,
+    });
+    return (result as num).toInt();
+  }
+
+  /// Muda local, validade e preço original, sem alterar a quantidade.
+  Future<int> atualizarDetalhesLote({
+    required int familiaId,
+    required int itemId,
+    required int localId,
+    DateTime? validade,
+    double? precoTotal,
+  }) async {
+    if (precoTotal != null &&
+        (!precoTotal.isFinite || precoTotal < 0 || precoTotal >= 100000000)) {
+      throw const FormatException('Preço inválido.');
+    }
+    final result = await _client.rpc('cc_editar_detalhes_lote', params: {
+      'p_id_familia': familiaId,
+      'p_id_item': itemId,
+      'p_id_local': localId,
+      'p_validade': _dataISO(validade),
+      'p_preco_total': precoTotal,
+    });
+    return (result as num).toInt();
+  }
+
+  static String? _dataISO(DateTime? data) => data == null
+      ? null
+      : '${data.year.toString().padLeft(4, '0')}-'
+        '${data.month.toString().padLeft(2, '0')}-'
+        '${data.day.toString().padLeft(2, '0')}';
+
+  static void _validarQuantidadeSaida(double quantidade) {
+    if (!quantidade.isFinite || quantidade <= 0 || quantidade >= 10000000) {
+      throw const FormatException('Introduz uma quantidade positiva.');
+    }
+    if ((quantidade * 1000 - (quantidade * 1000).round()).abs() > 0.000001) {
+      throw const FormatException('Utiliza no máximo 3 casas decimais.');
+    }
   }
 
   static List<Map<String, dynamic>> _rows(dynamic result) {

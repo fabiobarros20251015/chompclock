@@ -145,13 +145,6 @@ class _SupabaseAccessScreenState extends State<SupabaseAccessScreen> {
                       onPressed: _aGuardar ? null : () => setState(() => _registo = !_registo),
                       child: Text(_registo ? 'Já tenho conta' : 'Ainda não tenho conta'),
                     ),
-                    const SizedBox(height: 20),
-                    const Text(
-                      'O login, as famílias e o inventário real usam o Supabase. '
-                      'A demonstração local continua disponível à parte.',
-                      textAlign: TextAlign.center,
-                      style: TextStyle(fontSize: 12, color: Color(0xFF707781)),
-                    ),
                   ],
                 ),
               ),
