@@ -4,6 +4,8 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import '../app/theme.dart';
 import '../services/family_service.dart';
 import 'common.dart';
+import 'supabase_alertas_screen.dart';
+import 'supabase_dashboard_screen.dart';
 import 'supabase_inventory_screen.dart';
 
 /// Lista de famílias associadas à conta autenticada.
@@ -144,6 +146,23 @@ class _SupabaseFamilyScreenState extends State<SupabaseFamilyScreen> {
     _carregarMembros(familia.id);
   }
 
+  /// Abre o painel com os dados reais da família selecionada.
+  /// Ao voltar, recarrega a lista para refletir eventuais alterações.
+  Future<void> _abrirPainel(FamiliaRemota familia) async {
+    await Navigator.of(context).push<void>(
+      MaterialPageRoute<void>(
+        builder: (_) => SupabaseDashboardScreen(
+          idFamilia: familia.id,
+          nomeFamilia: familia.nome,
+          abrirInventario: (_) => SupabaseInventoryScreen(familia: familia),
+          abrirAlertas: (_) => SupabaseAlertasScreen(familiaId: familia.id),
+        ),
+      ),
+    );
+    if (!mounted) return;
+    await _carregar(selecionarId: familia.id);
+  }
+
   @override
   Widget build(BuildContext context) {
     final user = Supabase.instance.client.auth.currentUser;
@@ -216,6 +235,12 @@ class _SupabaseFamilyScreenState extends State<SupabaseFamilyScreen> {
                   ),
               const SizedBox(height: 12),
               FilledButton.icon(
+                onPressed: () => _abrirPainel(atual),
+                icon: const Icon(Icons.dashboard_outlined),
+                label: const Text('Abrir painel da família'),
+              ),
+              const SizedBox(height: 9),
+              OutlinedButton.icon(
                 onPressed: () => Navigator.of(context).push<void>(
                   MaterialPageRoute<void>(
                     builder: (_) => SupabaseInventoryScreen(familia: atual),
@@ -223,6 +248,16 @@ class _SupabaseFamilyScreenState extends State<SupabaseFamilyScreen> {
                 ),
                 icon: const Icon(Icons.inventory_2_outlined),
                 label: const Text('Abrir inventário'),
+              ),
+              const SizedBox(height: 9),
+              OutlinedButton.icon(
+                onPressed: () => Navigator.of(context).push<void>(
+                  MaterialPageRoute<void>(
+                    builder: (_) => SupabaseAlertasScreen(familiaId: atual.id),
+                  ),
+                ),
+                icon: const Icon(Icons.notifications_none_outlined),
+                label: const Text('Alertas de validade'),
               ),
               const SizedBox(height: 9),
             ],
