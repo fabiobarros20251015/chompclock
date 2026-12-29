@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../domain/dashboard_summary.dart';
 import '../services/dashboard_familia_service.dart';
+import '../services/custos_familia_service.dart';
 
 /// Painel inicial dos dados reais de uma família.
 ///
@@ -30,7 +31,9 @@ class SupabaseDashboardScreen extends StatefulWidget {
 
 class _SupabaseDashboardScreenState extends State<SupabaseDashboardScreen> {
   late Future<ResumoDashboard> _carregamento;
+  late Future<ResumoCustosFamilia> _custos;
   final DashboardFamiliaService _service = DashboardFamiliaService();
+  final CustosFamiliaService _custosService = CustosFamiliaService();
 
   static const Color _fundo = Color(0xFFF7F8F9);
   static const Color _primaria = Color(0xFF525B66);
@@ -45,6 +48,7 @@ class _SupabaseDashboardScreenState extends State<SupabaseDashboardScreen> {
 
   void _atualizar() {
     _carregamento = _service.carregarResumo(idFamilia: widget.idFamilia);
+    _custos = _custosService.carregar(widget.idFamilia);
   }
 
   Future<void> _recarregar() async {
@@ -164,6 +168,29 @@ class _SupabaseDashboardScreenState extends State<SupabaseDashboardScreen> {
                       icone: Icons.shopping_basket_outlined,
                     ),
                   ],
+                ),
+                const SizedBox(height: 26),
+                FutureBuilder<ResumoCustosFamilia>(
+                  future: _custos,
+                  builder: (context, custosSnapshot) {
+                    if (custosSnapshot.connectionState != ConnectionState.done) {
+                      return const Padding(
+                        padding: EdgeInsets.symmetric(vertical: 12),
+                        child: Center(child: CircularProgressIndicator()),
+                      );
+                    }
+                    if (custosSnapshot.hasError) {
+                      return const Padding(
+                        padding: EdgeInsets.only(bottom: 12),
+                        child: Text(
+                          'Indicadores de custos indisponíveis. '
+                          'Confirma o SQL da versão 0.9 no Supabase.',
+                          style: TextStyle(color: _secundaria, fontSize: 12),
+                        ),
+                      );
+                    }
+                    return _ResumoCustosCard(custos: custosSnapshot.data!);
+                  },
                 ),
                 const SizedBox(height: 26),
                 const Text(
@@ -407,4 +434,82 @@ class _BotaoAcesso extends StatelessWidget {
       ),
     );
   }
+}
+
+
+/// Indicadores aproximados, calculados apenas a partir de preços preenchidos.
+class _ResumoCustosCard extends StatelessWidget {
+  const _ResumoCustosCard({required this.custos});
+
+  final ResumoCustosFamilia custos;
+
+  @override
+  Widget build(BuildContext context) => Column(
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    children: [
+      const Text('Custos registados', style: TextStyle(
+        color: Color(0xFF252A30),
+        fontSize: 18,
+        fontWeight: FontWeight.bold,
+      )),
+      const SizedBox(height: 12),
+      Row(children: [
+        Expanded(child: _BlocoCusto(
+          icon: Icons.receipt_long_outlined,
+          rotulo: 'Preço dos lotes',
+          valor: ResumoCustosFamilia.euros(custos.valorRegistado),
+        )),
+        const SizedBox(width: 12),
+        Expanded(child: _BlocoCusto(
+          icon: Icons.delete_outline,
+          rotulo: 'Desperdício estimado',
+          valor: ResumoCustosFamilia.euros(custos.perdaEstimada),
+        )),
+      ]),
+      const SizedBox(height: 10),
+      Text(
+        '${custos.lotesComPreco} de ${custos.totalLotes} lotes têm preço registado. '
+        'A perda é estimada com base nos movimentos de entrada e desperdício.',
+        style: const TextStyle(color: Color(0xFF707781), fontSize: 12),
+      ),
+    ],
+  );
+}
+
+class _BlocoCusto extends StatelessWidget {
+  const _BlocoCusto({
+    required this.icon,
+    required this.rotulo,
+    required this.valor,
+  });
+
+  final IconData icon;
+  final String rotulo;
+  final String valor;
+
+  @override
+  Widget build(BuildContext context) => Container(
+    padding: const EdgeInsets.all(14),
+    decoration: BoxDecoration(
+      color: Colors.white,
+      borderRadius: BorderRadius.circular(14),
+    ),
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Icon(icon, size: 22, color: const Color(0xFF525B66)),
+        const SizedBox(height: 10),
+        Text(valor, style: const TextStyle(
+          color: Color(0xFF252A30),
+          fontSize: 19,
+          fontWeight: FontWeight.bold,
+        )),
+        const SizedBox(height: 5),
+        Text(rotulo, style: const TextStyle(
+          color: Color(0xFF707781),
+          fontSize: 12,
+        )),
+      ],
+    ),
+  );
 }

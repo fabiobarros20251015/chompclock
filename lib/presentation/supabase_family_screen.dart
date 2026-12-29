@@ -7,6 +7,7 @@ import 'common.dart';
 import 'supabase_alertas_screen.dart';
 import 'supabase_dashboard_screen.dart';
 import 'supabase_inventory_screen.dart';
+import 'supabase_shopping_screen.dart';
 
 /// Lista de famílias associadas à conta autenticada.
 class SupabaseFamilyScreen extends StatefulWidget {
@@ -156,6 +157,7 @@ class _SupabaseFamilyScreenState extends State<SupabaseFamilyScreen> {
           nomeFamilia: familia.nome,
           abrirInventario: (_) => SupabaseInventoryScreen(familia: familia),
           abrirAlertas: (_) => SupabaseAlertasScreen(familiaId: familia.id),
+          abrirCompras: (_) => SupabaseShoppingScreen(familia: familia),
         ),
       ),
     );
@@ -248,6 +250,16 @@ class _SupabaseFamilyScreenState extends State<SupabaseFamilyScreen> {
                 ),
                 icon: const Icon(Icons.inventory_2_outlined),
                 label: const Text('Abrir inventário'),
+              ),
+              const SizedBox(height: 9),
+              OutlinedButton.icon(
+                onPressed: () => Navigator.of(context).push<void>(
+                  MaterialPageRoute<void>(
+                    builder: (_) => SupabaseShoppingScreen(familia: atual),
+                  ),
+                ),
+                icon: const Icon(Icons.shopping_cart_outlined),
+                label: const Text('Listas de compras'),
               ),
               const SizedBox(height: 9),
               OutlinedButton.icon(

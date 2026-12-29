@@ -3,13 +3,30 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../services/family_service.dart';
 import '../services/inventory_service.dart';
+import '../services/shopping_service.dart';
 import 'common.dart';
 
 /// Regista um novo lote no Supabase. O servidor verifica permissões e família.
 class SupabaseAddFoodScreen extends StatefulWidget {
   final FamiliaRemota familia;
 
-  const SupabaseAddFoodScreen({super.key, required this.familia});
+  const SupabaseAddFoodScreen({
+    super.key,
+    required this.familia,
+    this.nomeInicial,
+    this.categoriaInicial,
+    this.unidadeInicial,
+    this.quantidadeInicial,
+    this.origemArtigoId,
+  });
+
+  /// Dados opcionais de um produto da lista de compras.
+  final String? nomeInicial;
+  final int? categoriaInicial;
+  final String? unidadeInicial;
+  final double? quantidadeInicial;
+  /// Artigo comprado que deu origem a este lote; permite evitar duplicados.
+  final int? origemArtigoId;
 
   @override
   State<SupabaseAddFoodScreen> createState() => _SupabaseAddFoodScreenState();
@@ -35,6 +52,14 @@ class _SupabaseAddFoodScreenState extends State<SupabaseAddFoodScreen> {
   @override
   void initState() {
     super.initState();
+    if (widget.nomeInicial != null) _nome.text = widget.nomeInicial!;
+    if (widget.quantidadeInicial != null) {
+      _quantidade.text = widget.quantidadeInicial!.toString();
+    }
+    if (widget.unidadeInicial != null &&
+        {'unidade', 'g', 'kg', 'ml', 'l'}.contains(widget.unidadeInicial)) {
+      _unidade = widget.unidadeInicial!;
+    }
     _carregarOpcoes();
   }
 
@@ -59,7 +84,9 @@ class _SupabaseAddFoodScreenState extends State<SupabaseAddFoodScreen> {
       setState(() {
         _categorias = categorias;
         _locais = locais;
-        _categoriaId = categorias.isNotEmpty ? categorias.first.id : null;
+        _categoriaId = categorias.any((c) => c.id == widget.categoriaInicial)
+            ? widget.categoriaInicial
+            : (categorias.isNotEmpty ? categorias.first.id : null);
         _localId = locais.isNotEmpty ? locais.first.id : null;
         _aCarregar = false;
       });
@@ -128,16 +155,26 @@ class _SupabaseAddFoodScreenState extends State<SupabaseAddFoodScreen> {
     }
     setState(() => _aGuardar = true);
     try {
-      await _service.adicionarAlimento(
-        familiaId: widget.familia.id,
-        nomeProduto: _nome.text,
-        categoriaId: _categoriaId!,
-        unidade: _unidade,
-        localId: _localId!,
-        quantidade: _numero(_quantidade.text)!,
-        validade: _validade,
-        precoTotal: _preco.text.trim().isEmpty ? null : _numero(_preco.text),
-      );
+      final origem = widget.origemArtigoId;
+      if (origem != null) {
+        await ShoppingService().registarCompraNoInventario(
+          artigoId: origem,
+          localId: _localId!,
+          validade: _validade,
+          precoTotal: _preco.text.trim().isEmpty ? null : _numero(_preco.text),
+        );
+      } else {
+        await _service.adicionarAlimento(
+          familiaId: widget.familia.id,
+          nomeProduto: _nome.text,
+          categoriaId: _categoriaId!,
+          unidade: _unidade,
+          localId: _localId!,
+          quantidade: _numero(_quantidade.text)!,
+          validade: _validade,
+          precoTotal: _preco.text.trim().isEmpty ? null : _numero(_preco.text),
+        );
+      }
       if (!mounted) return;
       Navigator.of(context).pop(true);
     } on PostgrestException catch (erro) {
@@ -169,7 +206,8 @@ class _SupabaseAddFoodScreenState extends State<SupabaseAddFoodScreen> {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(title: const Text('Adicionar alimento')),
+    appBar: AppBar(title: Text(widget.origemArtigoId == null
+        ? 'Adicionar alimento' : 'Registar compra no inventário')),
     body: SafeArea(child: ContentList(children: [
       SectionHeading('Registar no inventário',
         subtitle: 'Família: ${widget.familia.nome}'),
@@ -183,13 +221,19 @@ class _SupabaseAddFoodScreenState extends State<SupabaseAddFoodScreen> {
         const InfoBox('Faltam categorias ou locais de armazenamento. '
             'Confirma que executaste o SQL da versão 0.3 e que a família tem locais.'),
       ] else ...[
-        const InfoBox('Cada registo cria um lote com a sua quantidade e validade. '
-            'Se adicionares o mesmo produto com outra data, os lotes ficam separados.'),
+        if (widget.origemArtigoId != null)
+          const InfoBox('Os dados do produto e a quantidade vêm da lista de compras. '
+              'Escolhe o local, a validade e o preço. Este artigo só pode ser '
+              'associado ao inventário uma vez.')
+        else
+          const InfoBox('Cada registo cria um lote com a sua quantidade e validade. '
+              'Se adicionares o mesmo produto com outra data, os lotes ficam separados.'),
         Form(key: _formKey, child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
             TextFormField(
               controller: _nome,
+              enabled: widget.origemArtigoId == null && !_aGuardar,
               maxLength: 150,
               textCapitalization: TextCapitalization.sentences,
               decoration: const InputDecoration(
@@ -206,13 +250,15 @@ class _SupabaseAddFoodScreenState extends State<SupabaseAddFoodScreen> {
               items: _categorias.map((c) => DropdownMenuItem<int>(
                 value: c.id, child: Text(c.nome),
               )).toList(),
-              onChanged: _aGuardar ? null : (v) => setState(() => _categoriaId = v),
+              onChanged: (_aGuardar || widget.origemArtigoId != null)
+                  ? null : (v) => setState(() => _categoriaId = v),
               validator: (v) => v == null ? 'Seleciona uma categoria.' : null,
             ),
             const SizedBox(height: 14),
             Row(children: [
               Expanded(flex: 2, child: TextFormField(
                 controller: _quantidade,
+                enabled: widget.origemArtigoId == null && !_aGuardar,
                 keyboardType: const TextInputType.numberWithOptions(decimal: true),
                 decoration: const InputDecoration(labelText: 'Quantidade'),
                 validator: _validarQuantidade,
@@ -228,7 +274,8 @@ class _SupabaseAddFoodScreenState extends State<SupabaseAddFoodScreen> {
                   DropdownMenuItem(value: 'ml', child: Text('ml')),
                   DropdownMenuItem(value: 'l', child: Text('l')),
                 ],
-                onChanged: _aGuardar ? null : (v) {
+                onChanged: (_aGuardar || widget.origemArtigoId != null)
+                    ? null : (v) {
                   if (v != null) setState(() => _unidade = v);
                 },
               )),
