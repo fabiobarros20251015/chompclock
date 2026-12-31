@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../domain/dashboard_summary.dart';
 import '../services/dashboard_familia_service.dart';
 import '../services/custos_familia_service.dart';
+import 'supabase_estatisticas_screen.dart';
 
 /// Painel inicial dos dados reais de uma família.
 ///
@@ -193,6 +194,17 @@ class _SupabaseDashboardScreenState extends State<SupabaseDashboardScreen> {
                   },
                 ),
                 const SizedBox(height: 26),
+                _BotaoAcesso(
+                  icone: Icons.bar_chart_outlined,
+                  titulo: 'Estatísticas de consumo e desperdício',
+                  onTap: () => _abrir(
+                    (_) => SupabaseEstatisticasScreen(
+                      idFamilia: widget.idFamilia,
+                      nomeFamilia: widget.nomeFamilia,
+                    ),
+                  ),
+                ),
+                const SizedBox(height: 18),
                 const Text(
                   'Alimentos prioritários',
                   style: TextStyle(

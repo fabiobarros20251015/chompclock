@@ -50,48 +50,23 @@ class _SupabaseShoppingScreenState extends State<SupabaseShoppingScreen> {
   }
 
   Future<void> _criarLista() async {
-    final nome = TextEditingController();
-    final formulario = GlobalKey<FormState>();
+    // O formulário gere o ciclo de vida dos seus campos no próprio diálogo.
+    // Evita libertar controladores enquanto a animação de saída ainda decorre.
     final titulo = await showDialog<String>(
       context: context,
-      builder: (context) => AlertDialog(
-        title: const Text('Nova lista de compras'),
-        content: Form(
-          key: formulario,
-          child: TextFormField(
-            autofocus: true,
-            controller: nome,
-            maxLength: 120,
-            decoration: const InputDecoration(labelText: 'Nome da lista'),
-            validator: (v) => v == null || v.trim().length < 2
-                ? 'Introduz pelo menos 2 caracteres.' : null,
-          ),
-        ),
-        actions: [
-          TextButton(onPressed: () => Navigator.pop(context), child: const Text('Cancelar')),
-          FilledButton(onPressed: () {
-            if (formulario.currentState!.validate()) Navigator.pop(context, nome.text);
-          }, child: const Text('Criar')),
-        ],
-      ),
+      builder: (_) => const _NovaListaDialog(),
     );
-    nome.dispose();
     if (titulo == null || !mounted) return;
     setState(() => _aGuardar = true);
     try {
       final idUtilizador = await _familyService.garantirPerfil();
-      final listaId = await _service.criarLista(
+      await _service.criarLista(
         familiaId: widget.familia.id,
         utilizadorId: idUtilizador,
         titulo: titulo,
       );
       await _carregar();
-      if (!mounted) return;
-      ListaComprasRemota? lista;
-      for (final item in _listas) {
-        if (item.id == listaId) { lista = item; break; }
-      }
-      if (lista != null) await _abrirLista(lista);
+      _mensagem('Lista criada. Toca na lista para a abrir.');
     } on PostgrestException catch (e) {
       _mensagem(e.message);
     } on FormatException catch (e) {
@@ -157,5 +132,55 @@ class _SupabaseShoppingScreenState extends State<SupabaseShoppingScreen> {
         ],
       ],
     ])),
+  );
+}
+
+/// Diálogo que gere os seus próprios campos durante toda a transição de saída.
+/// Não utiliza controllers libertados pelo ecrã pai após Navigator.pop().
+class _NovaListaDialog extends StatefulWidget {
+  const _NovaListaDialog();
+
+  @override
+  State<_NovaListaDialog> createState() => _NovaListaDialogState();
+}
+
+class _NovaListaDialogState extends State<_NovaListaDialog> {
+  String _titulo = '';
+  String? _erro;
+
+  void _confirmar() {
+    final nome = _titulo.trim();
+    if (nome.length < 2) {
+      setState(() => _erro = 'Introduz pelo menos 2 caracteres.');
+      return;
+    }
+    if (nome.length > 120) {
+      setState(() => _erro = 'O nome não pode exceder 120 caracteres.');
+      return;
+    }
+    Navigator.of(context).pop(nome);
+  }
+
+  @override
+  Widget build(BuildContext context) => AlertDialog(
+    title: const Text('Nova lista de compras'),
+    content: TextField(
+      autofocus: true,
+      maxLength: 120,
+      textCapitalization: TextCapitalization.sentences,
+      decoration: InputDecoration(labelText: 'Nome da lista', errorText: _erro),
+      onChanged: (valor) {
+        _titulo = valor;
+        if (_erro != null) setState(() => _erro = null);
+      },
+      onSubmitted: (_) => _confirmar(),
+    ),
+    actions: [
+      TextButton(
+        onPressed: () => Navigator.of(context).pop(),
+        child: const Text('Cancelar'),
+      ),
+      FilledButton(onPressed: _confirmar, child: const Text('Criar')),
+    ],
   );
 }

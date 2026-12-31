@@ -3,9 +3,13 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../app/theme.dart';
 import '../services/family_service.dart';
+import '../services/family_invites_service.dart';
+import '../domain/convites_validacao.dart';
 import 'common.dart';
 import 'supabase_alertas_screen.dart';
 import 'supabase_dashboard_screen.dart';
+import 'supabase_estatisticas_screen.dart';
+import 'supabase_family_invites_screen.dart';
 import 'supabase_inventory_screen.dart';
 import 'supabase_shopping_screen.dart';
 
@@ -28,6 +32,7 @@ class _SupabaseFamilyScreenState extends State<SupabaseFamilyScreen> {
   bool _aCarregar = true;
   bool _aCarregarMembros = false;
   bool _aCriar = false;
+  bool _aAderir = false;
   bool _mostrarFormulario = false;
   String? _erro;
   String? _erroMembros;
@@ -165,6 +170,48 @@ class _SupabaseFamilyScreenState extends State<SupabaseFamilyScreen> {
     await _carregar(selecionarId: familia.id);
   }
 
+  Future<void> _aderirComCodigo() async {
+    final codigo = await showDialog<String>(
+      context: context,
+      builder: (_) => const _AderirComCodigoDialog(),
+    );
+    if (codigo == null || !mounted) return;
+    setState(() => _aAderir = true);
+    try {
+      await _families.garantirPerfil();
+      final idFamilia = await FamilyInvitesService().aceitarConvite(codigo);
+      if (!mounted) return;
+      await _carregar(selecionarId: idFamilia);
+      if (!mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(const SnackBar(
+        content: Text('Convite aceite. Já podes consultar a família.'),
+      ));
+    } on PostgrestException catch (erro) {
+      if (mounted) ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(erro.message)),
+      );
+    } on FormatException catch (erro) {
+      if (mounted) ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text(erro.message)),
+      );
+    } catch (_) {
+      if (mounted) ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Não foi possível aceitar o convite.')),
+      );
+    } finally {
+      if (mounted) setState(() => _aAderir = false);
+    }
+  }
+
+  Future<void> _gerirConvites(FamiliaRemota familia) async {
+    await Navigator.of(context).push<void>(
+      MaterialPageRoute<void>(
+        builder: (_) => SupabaseFamilyInvitesScreen(familia: familia),
+      ),
+    );
+    if (mounted) await _carregar(selecionarId: familia.id);
+  }
+
   @override
   Widget build(BuildContext context) {
     final user = Supabase.instance.client.auth.currentUser;
@@ -235,11 +282,32 @@ class _SupabaseFamilyScreenState extends State<SupabaseFamilyScreen> {
                         ? 'Administrador'
                         : membro.podeEditarInventario ? 'Membro · edição' : 'Membro · consulta',
                   ),
+              if (atual.papel == 'administrador') ...[
+                const SizedBox(height: 12),
+                OutlinedButton.icon(
+                  onPressed: () => _gerirConvites(atual),
+                  icon: const Icon(Icons.manage_accounts_outlined),
+                  label: const Text('Convidar e gerir permissões'),
+                ),
+              ],
               const SizedBox(height: 12),
               FilledButton.icon(
                 onPressed: () => _abrirPainel(atual),
                 icon: const Icon(Icons.dashboard_outlined),
                 label: const Text('Abrir painel da família'),
+              ),
+              const SizedBox(height: 9),
+              OutlinedButton.icon(
+                onPressed: () => Navigator.of(context).push<void>(
+                  MaterialPageRoute<void>(
+                    builder: (_) => SupabaseEstatisticasScreen(
+                      idFamilia: atual.id,
+                      nomeFamilia: atual.nome,
+                    ),
+                  ),
+                ),
+                icon: const Icon(Icons.bar_chart_outlined),
+                label: const Text('Estatísticas da família'),
               ),
               const SizedBox(height: 9),
               OutlinedButton.icon(
@@ -274,6 +342,12 @@ class _SupabaseFamilyScreenState extends State<SupabaseFamilyScreen> {
               const SizedBox(height: 9),
             ],
             const SizedBox(height: 14),
+            OutlinedButton.icon(
+              onPressed: _aCriar || _aAderir ? null : _aderirComCodigo,
+              icon: const Icon(Icons.mark_email_read_outlined),
+              label: Text(_aAderir ? 'A aderir...' : 'Aderir a uma família com código'),
+            ),
+            const SizedBox(height: 10),
             if (!_mostrarFormulario)
               OutlinedButton.icon(
                 onPressed: _aCriar ? null : () => setState(() => _mostrarFormulario = true),
@@ -315,4 +389,61 @@ class _SupabaseFamilyScreenState extends State<SupabaseFamilyScreen> {
       ),
     );
   }
+}
+
+
+/// O formulário de código é autónomo para não libertar um controlador
+/// antes do fim da animação de saída do diálogo.
+class _AderirComCodigoDialog extends StatefulWidget {
+  const _AderirComCodigoDialog();
+
+  @override
+  State<_AderirComCodigoDialog> createState() => _AderirComCodigoDialogState();
+}
+
+class _AderirComCodigoDialogState extends State<_AderirComCodigoDialog> {
+  String _codigo = '';
+  String? _erro;
+
+  void _confirmar() {
+    try {
+      final codigo = ConvitesValidacao.codigo(_codigo);
+      Navigator.of(context).pop(codigo);
+    } on FormatException catch (erro) {
+      setState(() => _erro = erro.message);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) => AlertDialog(
+        title: const Text('Aderir a uma família'),
+        content: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            const Text(
+              'Introduz o código enviado pelo administrador. '
+              'Inicia sessão com o mesmo email que recebeu o convite.',
+            ),
+            const SizedBox(height: 14),
+            TextField(
+              autofocus: true,
+              textCapitalization: TextCapitalization.characters,
+              maxLength: 20,
+              decoration: InputDecoration(
+                labelText: 'Código de convite',
+                errorText: _erro,
+              ),
+              onChanged: (valor) => _codigo = valor,
+              onSubmitted: (_) => _confirmar(),
+            ),
+          ],
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.of(context).pop(),
+            child: const Text('Cancelar'),
+          ),
+          FilledButton(onPressed: _confirmar, child: const Text('Aderir')),
+        ],
+      );
 }

@@ -72,89 +72,12 @@ class _SupabaseShoppingListScreenState extends State<SupabaseShoppingListScreen>
       return;
     }
 
-    final nome = TextEditingController();
-    final quantidade = TextEditingController(text: '1');
-    final formKey = GlobalKey<FormState>();
-    int categoriaId = categorias.first.id;
-    String unidade = 'unidade';
-
+    // A janela gere os campos até sair efetivamente da árvore de widgets.
+    // Evita eliminar controllers de um diálogo ainda em transição.
     final pedido = await showDialog<_NovoArtigo>(
       context: context,
-      builder: (context) => StatefulBuilder(builder: (context, atualizarDialogo) {
-        return AlertDialog(
-          title: const Text('Adicionar produto'),
-          content: SizedBox(
-            width: 400,
-            child: Form(
-              key: formKey,
-              child: SingleChildScrollView(child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  TextFormField(
-                    controller: nome,
-                    autofocus: true,
-                    maxLength: 150,
-                    textCapitalization: TextCapitalization.sentences,
-                    decoration: const InputDecoration(labelText: 'Alimento'),
-                    validator: (v) {
-                      try { ComprasValidacao.validarNome(v ?? ''); return null; }
-                      on FormatException catch (e) { return e.message; }
-                    },
-                  ),
-                  const SizedBox(height: 12),
-                  DropdownButtonFormField<int>(
-                    initialValue: categoriaId,
-                    isExpanded: true,
-                    decoration: const InputDecoration(labelText: 'Categoria'),
-                    items: categorias.map((c) => DropdownMenuItem<int>(
-                      value: c.id, child: Text(c.nome),
-                    )).toList(),
-                    onChanged: (v) { if (v != null) atualizarDialogo(() => categoriaId = v); },
-                  ),
-                  const SizedBox(height: 12),
-                  TextFormField(
-                    controller: quantidade,
-                    keyboardType: const TextInputType.numberWithOptions(decimal: true),
-                    decoration: const InputDecoration(labelText: 'Quantidade'),
-                    validator: (v) {
-                      try { ComprasValidacao.quantidade(v ?? ''); return null; }
-                      on FormatException catch (e) { return e.message; }
-                    },
-                  ),
-                  const SizedBox(height: 12),
-                  DropdownButtonFormField<String>(
-                    initialValue: unidade,
-                    decoration: const InputDecoration(labelText: 'Unidade de medida'),
-                    items: ComprasValidacao.unidades.map((u) => DropdownMenuItem<String>(
-                      value: u, child: Text(u),
-                    )).toList(),
-                    onChanged: (v) { if (v != null) atualizarDialogo(() => unidade = v); },
-                  ),
-                ],
-              )),
-            ),
-          ),
-          actions: [
-            TextButton(onPressed: () => Navigator.pop(context), child: const Text('Cancelar')),
-            FilledButton(
-              onPressed: () {
-                if (formKey.currentState!.validate()) {
-                  Navigator.pop(context, _NovoArtigo(
-                    nome: nome.text,
-                    categoriaId: categoriaId,
-                    unidade: unidade,
-                    quantidade: quantidade.text,
-                  ));
-                }
-              },
-              child: const Text('Adicionar'),
-            ),
-          ],
-        );
-      }),
+      builder: (_) => _NovoArtigoDialog(categorias: categorias),
     );
-    nome.dispose();
-    quantidade.dispose();
     if (pedido == null || !mounted) return;
 
     setState(() => _aGuardar = true);
@@ -367,4 +290,119 @@ class _NovoArtigo {
   final int categoriaId;
   final String unidade;
   final String quantidade;
+}
+
+/// Os dados do artigo são recolhidos num diálogo autónomo.
+/// Sem controllers partilhados com o ecrã, a animação de fecho é segura.
+class _NovoArtigoDialog extends StatefulWidget {
+  const _NovoArtigoDialog({required this.categorias});
+
+  final List<CategoriaRemota> categorias;
+
+  @override
+  State<_NovoArtigoDialog> createState() => _NovoArtigoDialogState();
+}
+
+class _NovoArtigoDialogState extends State<_NovoArtigoDialog> {
+  String _nome = '';
+  String _quantidade = '1';
+  late int _categoriaId;
+  String _unidade = 'unidade';
+  String? _erro;
+
+  @override
+  void initState() {
+    super.initState();
+    _categoriaId = widget.categorias.first.id;
+  }
+
+  void _confirmar() {
+    try {
+      ComprasValidacao.validarNome(_nome);
+      ComprasValidacao.quantidade(_quantidade);
+      Navigator.of(context).pop(_NovoArtigo(
+        nome: _nome.trim(),
+        categoriaId: _categoriaId,
+        unidade: _unidade,
+        quantidade: _quantidade.trim(),
+      ));
+    } on FormatException catch (erro) {
+      setState(() => _erro = erro.message);
+    }
+  }
+
+  @override
+  Widget build(BuildContext context) => AlertDialog(
+    title: const Text('Adicionar produto'),
+    content: SizedBox(
+      width: 400,
+      child: SingleChildScrollView(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            TextField(
+              autofocus: true,
+              maxLength: 150,
+              textCapitalization: TextCapitalization.sentences,
+              decoration: const InputDecoration(labelText: 'Alimento'),
+              onChanged: (valor) => _nome = valor,
+            ),
+            const SizedBox(height: 12),
+            DropdownButtonFormField<int>(
+              initialValue: _categoriaId,
+              isExpanded: true,
+              decoration: const InputDecoration(labelText: 'Categoria'),
+              items: widget.categorias.map((categoria) => DropdownMenuItem<int>(
+                value: categoria.id,
+                child: Text(categoria.nome),
+              )).toList(),
+              onChanged: (valor) {
+                if (valor != null) _categoriaId = valor;
+              },
+            ),
+            const SizedBox(height: 12),
+            TextField(
+              keyboardType: const TextInputType.numberWithOptions(decimal: true),
+              decoration: const InputDecoration(labelText: 'Quantidade'),
+              onChanged: (valor) => _quantidade = valor,
+              controller: _quantidadeController,
+            ),
+            const SizedBox(height: 12),
+            DropdownButtonFormField<String>(
+              initialValue: _unidade,
+              decoration: const InputDecoration(labelText: 'Unidade de medida'),
+              items: ComprasValidacao.unidades.map((unidade) => DropdownMenuItem<String>(
+                value: unidade,
+                child: Text(unidade),
+              )).toList(),
+              onChanged: (valor) {
+                if (valor != null) _unidade = valor;
+              },
+            ),
+            if (_erro != null) ...[
+              const SizedBox(height: 12),
+              Text(_erro!, style: TextStyle(color: Theme.of(context).colorScheme.error)),
+            ],
+          ],
+        ),
+      ),
+    ),
+    actions: [
+      TextButton(
+        onPressed: () => Navigator.of(context).pop(),
+        child: const Text('Cancelar'),
+      ),
+      FilledButton(onPressed: _confirmar, child: const Text('Adicionar')),
+    ],
+  );
+
+  // Pertence ao diálogo; é libertado apenas depois de a rota terminar.
+  final TextEditingController _quantidadeController = TextEditingController(text: '1');
+
+  @override
+  void dispose() {
+    _quantidadeController.dispose();
+    super.dispose();
+  }
 }
