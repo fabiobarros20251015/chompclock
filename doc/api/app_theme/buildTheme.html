@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="X-UA-Compatible" content="IE=edge">
+  <meta name="viewport" content="width=device-width, height=device-height, initial-scale=1, user-scalable=no">
+  <meta name="description" content="API docs for the buildTheme function from the theme library, for the Dart programming language.">
+  <title>buildTheme function - theme library - Dart API</title>
+
+
+  
+  <link rel="preconnect" href="https://fonts.gstatic.com">
+  <link href="https://fonts.googleapis.com/css2?family=Roboto+Mono:ital,wght@0,300;0,400;0,500;0,700;1,400&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0" rel="stylesheet">
+  
+  <link rel="stylesheet" href="../static-assets/github.css?v1">
+  <link rel="stylesheet" href="../static-assets/styles.css?v1">
+  <link rel="icon" href="../static-assets/favicon.png?v1">
+  
+</head>
+
+<body data-base-href="../" data-using-base-href="false" class="light-theme">
+<div id="overlay-under-drawer"></div>
+<header id="title">
+  <span id="sidenav-left-toggle" class="material-symbols-outlined" role="button" tabindex="0">menu</span>
+  <ol class="breadcrumbs gt-separated dark hidden-xs">
+    <li><a href="../index.html">chompclock</a></li>
+    <li><a href="../app_theme/">app&#47;theme.dart</a></li>
+    <li class="self-crumb">buildTheme function</li>
+  </ol>
+  <div class="self-name">buildTheme</div>
+  <form class="search navbar-right" role="search">
+    <input type="text" id="search-box" autocomplete="off" disabled class="form-control typeahead" placeholder="Loading search...">
+  </form>
+  <button class="toggle" id="theme-button" title="Toggle between light and dark mode" aria-label="Light and dark mode toggle">
+    <span id="dark-theme-button" class="material-symbols-outlined" aria-hidden="true">
+      dark_mode
+    </span>
+    <span id="light-theme-button" class="material-symbols-outlined" aria-hidden="true">
+      light_mode
+    </span>
+  </button>
+</header>
+<main>
+  <div
+      id="dartdoc-main-content"
+      class="main-content"
+      data-above-sidebar="app_theme&#47;app_theme-library-sidebar.html"
+      data-below-sidebar="">
+      <div>
+<h1><span class="kind-function">buildTheme</span> function 
+ 
+</h1></div>
+
+    <section class="multi-line-signature">
+        
+<span class="returntype"><a href="https://api.flutter.dev/flutter/material/ThemeData-class.html">ThemeData</a></span>
+<span class="name ">buildTheme</span>(<wbr>)
+
+        
+
+    </section>
+    
+
+
+    
+<section class="summary source-code" id="source">
+  <h2><span>Implementation</span></h2>
+  <pre class="language-dart"><code class="language-dart">ThemeData buildTheme() {
+  final scheme = ColorScheme.fromSeed(seedColor: AppColors.primary,
+    brightness: Brightness.light).copyWith(primary: AppColors.primary,
+    onPrimary: Colors.white, secondary: AppColors.primary,
+    surface: Colors.white, onSurface: AppColors.ink,
+    surfaceContainerHighest: AppColors.soft, outline: AppColors.muted,
+    outlineVariant: AppColors.line, error: AppColors.ink, onError: Colors.white);
+  return ThemeData(
+    useMaterial3: true, colorScheme: scheme,
+    scaffoldBackgroundColor: AppColors.background,
+    &#47;&#47; Não inclui ficheiros de fontes nem depende de downloads em tempo de execução.
+    &#47;&#47; Inter é usada se estiver disponível; caso contrário utiliza a fonte do sistema.
+    fontFamily: &#39;Inter&#39;, fontFamilyFallback: const [&#39;Roboto&#39;, &#39;Arial&#39;],
+    appBarTheme: const AppBarTheme(backgroundColor: Colors.white,
+      foregroundColor: AppColors.ink, surfaceTintColor: Colors.transparent,
+      centerTitle: false, elevation: 0,
+      titleTextStyle: TextStyle(fontSize: 22, fontWeight: FontWeight.w700,
+        color: AppColors.ink)),
+    inputDecorationTheme: InputDecorationTheme(
+      filled: true, fillColor: Colors.white,
+      contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
+      border: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: BorderSide.none),
+      enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: const BorderSide(color: AppColors.line)),
+      focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: const BorderSide(color: AppColors.primary, width: 1.5)),
+      errorBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(12), borderSide: const BorderSide(color: AppColors.ink)),
+      labelStyle: const TextStyle(color: AppColors.muted),
+    ),
+    filledButtonTheme: FilledButtonThemeData(style: FilledButton.styleFrom(
+      backgroundColor: AppColors.primary, foregroundColor: Colors.white,
+      minimumSize: const Size(0, 50),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(13)),
+      textStyle: const TextStyle(fontSize: 15, fontWeight: FontWeight.w700))),
+    outlinedButtonTheme: OutlinedButtonThemeData(style: OutlinedButton.styleFrom(
+      foregroundColor: AppColors.primary, minimumSize: const Size(0, 48),
+      shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(13)))),
+    navigationBarTheme: const NavigationBarThemeData(
+      backgroundColor: Colors.white, indicatorColor: AppColors.soft,
+      surfaceTintColor: Colors.transparent, height: 70),
+    snackBarTheme: const SnackBarThemeData(behavior: SnackBarBehavior.floating,
+      backgroundColor: AppColors.ink),
+    dividerTheme: const DividerThemeData(color: AppColors.line, thickness: 1),
+    textTheme: const TextTheme(
+      headlineMedium: TextStyle(fontSize: 28, height: 1.2, fontWeight: FontWeight.w700, color: AppColors.ink),
+      titleLarge: TextStyle(fontSize: 22, height: 1.25, fontWeight: FontWeight.w700, color: AppColors.ink),
+      titleMedium: TextStyle(fontSize: 16, fontWeight: FontWeight.w700, color: AppColors.ink),
+      bodyLarge: TextStyle(fontSize: 15, height: 1.45, color: AppColors.ink),
+      bodyMedium: TextStyle(fontSize: 14, height: 1.4, color: AppColors.ink),
+      bodySmall: TextStyle(fontSize: 12, height: 1.4, color: AppColors.muted),
+    ),
+  );
+}</code></pre>
+</section>
+
+
+  </div> <!-- /.main-content -->
+  <div id="dartdoc-sidebar-left" class="sidebar sidebar-offcanvas-left">
+    <!-- The search input and breadcrumbs below are only responsively visible at low resolutions. -->
+<header id="header-search-sidebar" class="hidden-l">
+  <form class="search-sidebar" role="search">
+    <input type="text" id="search-sidebar" autocomplete="off" disabled class="form-control typeahead" placeholder="Loading search...">
+  </form>
+</header>
+<ol class="breadcrumbs gt-separated dark hidden-l" id="sidebar-nav">
+    <li><a href="../index.html">chompclock</a></li>
+    <li><a href="../app_theme/">theme</a></li>
+    <li class="self-crumb">buildTheme function</li>
+</ol>
+
+    <h5>theme library</h5>
+    <div id="dartdoc-sidebar-left-content"></div>
+  </div><!--/.sidebar-offcanvas-left-->
+  <div id="dartdoc-sidebar-right" class="sidebar sidebar-offcanvas-right">
+  </div><!--/.sidebar-offcanvas-->
+</main>
+<footer>
+  <span class="no-break">
+    chompclock
+      0.1.0+1
+  </span>
+  
+</footer>
+
+
+<script src="../static-assets/highlight.pack.js?v1"></script>
+<script src="../static-assets/docs.dart.js"></script>
+
+</body>
+</html>
+

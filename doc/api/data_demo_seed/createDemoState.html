@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta http-equiv="X-UA-Compatible" content="IE=edge">
+  <meta name="viewport" content="width=device-width, height=device-height, initial-scale=1, user-scalable=no">
+  <meta name="description" content="API docs for the createDemoState function from the demo_seed library, for the Dart programming language.">
+  <title>createDemoState function - demo_seed library - Dart API</title>
+
+
+  
+  <link rel="preconnect" href="https://fonts.gstatic.com">
+  <link href="https://fonts.googleapis.com/css2?family=Roboto+Mono:ital,wght@0,300;0,400;0,500;0,700;1,400&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:opsz,wght,FILL,GRAD@24,400,0,0" rel="stylesheet">
+  
+  <link rel="stylesheet" href="../static-assets/github.css?v1">
+  <link rel="stylesheet" href="../static-assets/styles.css?v1">
+  <link rel="icon" href="../static-assets/favicon.png?v1">
+  
+</head>
+
+<body data-base-href="../" data-using-base-href="false" class="light-theme">
+<div id="overlay-under-drawer"></div>
+<header id="title">
+  <span id="sidenav-left-toggle" class="material-symbols-outlined" role="button" tabindex="0">menu</span>
+  <ol class="breadcrumbs gt-separated dark hidden-xs">
+    <li><a href="../index.html">chompclock</a></li>
+    <li><a href="../data_demo_seed/">data&#47;demo_seed.dart</a></li>
+    <li class="self-crumb">createDemoState function</li>
+  </ol>
+  <div class="self-name">createDemoState</div>
+  <form class="search navbar-right" role="search">
+    <input type="text" id="search-box" autocomplete="off" disabled class="form-control typeahead" placeholder="Loading search...">
+  </form>
+  <button class="toggle" id="theme-button" title="Toggle between light and dark mode" aria-label="Light and dark mode toggle">
+    <span id="dark-theme-button" class="material-symbols-outlined" aria-hidden="true">
+      dark_mode
+    </span>
+    <span id="light-theme-button" class="material-symbols-outlined" aria-hidden="true">
+      light_mode
+    </span>
+  </button>
+</header>
+<main>
+  <div
+      id="dartdoc-main-content"
+      class="main-content"
+      data-above-sidebar="data_demo_seed&#47;data_demo_seed-library-sidebar.html"
+      data-below-sidebar="">
+      <div>
+<h1><span class="kind-function">createDemoState</span> function 
+ 
+</h1></div>
+
+    <section class="multi-line-signature">
+        
+<span class="returntype"><a href="../data_app_state/AppState-class.html">AppState</a></span>
+<span class="name ">createDemoState</span>(<wbr>{<ol class="parameter-list"> <li><span class="parameter" id="createDemoState-param-now"><span class="type-annotation"><a href="https://api.flutter.dev/flutter/dart-core/DateTime-class.html">DateTime</a>?</span> <span class="parameter-name">now</span>, </span></li>
+</ol>})
+
+        
+
+    </section>
+    
+
+
+    
+<section class="summary source-code" id="source">
+  <h2><span>Implementation</span></h2>
+  <pre class="language-dart"><code class="language-dart">AppState createDemoState({DateTime? now}) {
+  final n = now ?? DateTime.now();
+  DateTime day(int offset) =&gt; DateTime(n.year, n.month, n.day + offset);
+  final users = [
+    Utilizador(id: 1, nome: &#39;Fábio&#39;, email: &#39;fabio@example.test&#39;, criadoEm: n),
+    Utilizador(id: 2, nome: &#39;Diana&#39;, email: &#39;diana@example.test&#39;, criadoEm: n),
+    Utilizador(id: 3, nome: &#39;Rui&#39;, email: &#39;rui@example.test&#39;, criadoEm: n),
+    Utilizador(id: 4, nome: &#39;Pedro&#39;, email: &#39;pedro@example.test&#39;, criadoEm: n),
+  ];
+  final products = [
+    const Produto(id: 1, categoriaId: 1, nome: &#39;Iogurtes naturais&#39;, unidade: UnidadeMedida.unidade),
+    const Produto(id: 2, categoriaId: 1, nome: &#39;Leite meio-gordo&#39;, unidade: UnidadeMedida.l),
+    const Produto(id: 3, categoriaId: 2, nome: &#39;Arroz agulha&#39;, unidade: UnidadeMedida.kg),
+    const Produto(id: 4, categoriaId: 3, nome: &#39;Tomates&#39;, unidade: UnidadeMedida.g),
+    const Produto(id: 5, categoriaId: 4, nome: &#39;Ervilhas congeladas&#39;, unidade: UnidadeMedida.g),
+    const Produto(id: 6, categoriaId: 5, nome: &#39;Ovos&#39;, unidade: UnidadeMedida.unidade),
+    const Produto(id: 7, categoriaId: 2, nome: &#39;Massa&#39;, unidade: UnidadeMedida.g),
+    const Produto(id: 8, categoriaId: 3, nome: &#39;Maçãs&#39;, unidade: UnidadeMedida.kg),
+    const Produto(id: 9, categoriaId: 2, nome: &#39;Pão&#39;, unidade: UnidadeMedida.unidade),
+  ];
+  ItemInventario lot(int id, int product, int local, int amount, int? days, int? cents) =&gt;
+      ItemInventario(id: id, familiaId: 1, produtoId: product, localId: local,
+        registadoPor: 1, quantidadeMilli: amount, quantidadeInicialMilli: amount,
+        validade: days == null ? null : day(days), precoTotalCentimos: cents, criadoEm: n);
+  final lots = [lot(1, 1, 1, 6000, 1, 360), lot(2, 2, 1, 2000, 2, 220),
+    lot(3, 3, 3, 1000, 180, 149), lot(4, 4, 1, 500000, -1, 180),
+    lot(5, 5, 2, 500000, 90, 179), lot(6, 6, 1, 6000, 8, 219),
+    lot(7, 7, 4, 500000, 240, 95), lot(8, 8, 3, 1500, null, null)];
+  return AppState(
+    utilizadores: users,
+    familias: [Familia(id: 1, nome: &#39;Casa de demonstração&#39;, criadoPor: 1, criadoEm: n)],
+    membros: [
+      MembroFamilia(id: 1, familiaId: 1, utilizadorId: 1, administrador: true,
+        permiteEdicao: true, aderiuEm: n),
+      MembroFamilia(id: 2, familiaId: 1, utilizadorId: 2, permiteEdicao: true, aderiuEm: n),
+      MembroFamilia(id: 3, familiaId: 1, utilizadorId: 3, permiteEdicao: false, aderiuEm: n),
+      MembroFamilia(id: 4, familiaId: 1, utilizadorId: 4, permiteEdicao: true, aderiuEm: n),
+    ], convites: [],
+    categorias: [const Categoria(1, &#39;Laticínios&#39;), const Categoria(2, &#39;Cereais e mercearia&#39;),
+      const Categoria(3, &#39;Fruta e legumes&#39;), const Categoria(4, &#39;Congelados&#39;),
+      const Categoria(5, &#39;Ovos&#39;), const Categoria(6, &#39;Outros&#39;)],
+    locais: [const LocalArmazenamento(1, 1, &#39;Frigorífico&#39;),
+      const LocalArmazenamento(2, 1, &#39;Congelador&#39;), const LocalArmazenamento(3, 1, &#39;Despensa&#39;),
+      const LocalArmazenamento(4, 1, &#39;Armário da cozinha&#39;)],
+    produtos: products, inventario: lots,
+    movimentos: lots.map((i) =&gt; MovimentoInventario(id: i.id, itemId: i.id,
+      utilizadorId: 1, tipo: TipoMovimento.entrada, quantidadeMilli: i.quantidadeMilli,
+      registadoEm: n)).toList(),
+    motivos: [const MotivoDesperdicio(1, &#39;Alimento estragado&#39;),
+      const MotivoDesperdicio(2, &#39;Prazo ultrapassado&#39;),
+      const MotivoDesperdicio(3, &#39;Compra em excesso&#39;),
+      const MotivoDesperdicio(4, &#39;Sobras não utilizadas&#39;),
+      const MotivoDesperdicio(5, &#39;Outro motivo&#39;)],
+    listas: [ListaCompras(id: 1, familiaId: 1, criadoPor: 1,
+      titulo: &#39;Compras da semana&#39;, criadaEm: n)],
+    compras: [const ItemListaCompras(id: 1, listaId: 1, produtoId: 6, quantidadeMilli: 6000),
+      const ItemListaCompras(id: 2, listaId: 1, produtoId: 8, quantidadeMilli: 1000),
+      const ItemListaCompras(id: 3, listaId: 1, produtoId: 9, quantidadeMilli: 1000)],
+    alertasLidos: {},
+  );
+}</code></pre>
+</section>
+
+
+  </div> <!-- /.main-content -->
+  <div id="dartdoc-sidebar-left" class="sidebar sidebar-offcanvas-left">
+    <!-- The search input and breadcrumbs below are only responsively visible at low resolutions. -->
+<header id="header-search-sidebar" class="hidden-l">
+  <form class="search-sidebar" role="search">
+    <input type="text" id="search-sidebar" autocomplete="off" disabled class="form-control typeahead" placeholder="Loading search...">
+  </form>
+</header>
+<ol class="breadcrumbs gt-separated dark hidden-l" id="sidebar-nav">
+    <li><a href="../index.html">chompclock</a></li>
+    <li><a href="../data_demo_seed/">demo_seed</a></li>
+    <li class="self-crumb">createDemoState function</li>
+</ol>
+
+    <h5>demo_seed library</h5>
+    <div id="dartdoc-sidebar-left-content"></div>
+  </div><!--/.sidebar-offcanvas-left-->
+  <div id="dartdoc-sidebar-right" class="sidebar sidebar-offcanvas-right">
+  </div><!--/.sidebar-offcanvas-->
+</main>
+<footer>
+  <span class="no-break">
+    chompclock
+      0.1.0+1
+  </span>
+  
+</footer>
+
+
+<script src="../static-assets/highlight.pack.js?v1"></script>
+<script src="../static-assets/docs.dart.js"></script>
+
+</body>
+</html>
+

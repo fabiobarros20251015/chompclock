@@ -1,0 +1,19 @@
+00:00 +0: loading /Users/fabiobarros/Desktop/chompclock/test/alerta_validade_test.dart
+00:00 +0: /Users/fabiobarros/Desktop/chompclock/test/compras_validacao_test.dart: Validação de compras título e nome removem espaços extra nas extremidades
+00:00 +1: /Users/fabiobarros/Desktop/chompclock/test/inventario_regras_test.dart: Regras de inventário um consumo parcial diminui o stock sem alterar o lote original
+00:00 +2: /Users/fabiobarros/Desktop/chompclock/test/compras_validacao_test.dart: Validação de compras não aceita nomes demasiado curtos ou extensos
+00:00 +3: /Users/fabiobarros/Desktop/chompclock/test/compras_validacao_test.dart: Validação de compras não aceita nomes demasiado curtos ou extensos
+00:00 +4: /Users/fabiobarros/Desktop/chompclock/test/inventario_regras_test.dart: Regras de inventário repartição proporcional do custo regista 1,20 € de 3,60 €
+00:00 +5: /Users/fabiobarros/Desktop/chompclock/test/inventario_regras_test.dart: Regras de inventário repartição proporcional do custo regista 1,20 € de 3,60 €
+00:00 +6: /Users/fabiobarros/Desktop/chompclock/test/compras_validacao_test.dart: Validação de compras recusa quantidades inválidas, negativas ou excessivas
+00:00 +7: /Users/fabiobarros/Desktop/chompclock/test/inventario_regras_test.dart: Regras de inventário alerta apenas lotes disponíveis e dentro do período
+00:00 +8: /Users/fabiobarros/Desktop/chompclock/test/inventario_regras_test.dart: Regras de inventário um membro inativo não pode alterar inventário
+00:00 +9: /Users/fabiobarros/Desktop/chompclock/test/inventario_regras_test.dart: Regras de inventário só administrador ativo gere membros
+00:00 +10: /Users/fabiobarros/Desktop/chompclock/test/dashboard_summary_test.dart: Painel familiar separa expirados, próximos de expirar e produtos sem stock
+00:00 +11: /Users/fabiobarros/Desktop/chompclock/test/dashboard_summary_test.dart: Painel familiar funciona quando o inventário está vazio
+00:00 +12: /Users/fabiobarros/Desktop/chompclock/test/dashboard_summary_test.dart: Painel familiar não aceita parâmetros negativos
+00:00 +13: /Users/fabiobarros/Desktop/chompclock/test/alerta_validade_test.dart: Alertas de validade distingue expirado, hoje, amanhã e dias futuros
+00:00 +14: /Users/fabiobarros/Desktop/chompclock/test/alerta_validade_test.dart: Alertas de validade formata quantidade e data
+00:00 +15: /Users/fabiobarros/Desktop/chompclock/test/alerta_validade_test.dart: Alertas de validade ao marcar como lido preserva os restantes dados
+00:00 +16: /Users/fabiobarros/Desktop/chompclock/test/alerta_validade_test.dart: Alertas de validade interpreta números da base de dados devolvidos como texto
+00:00 +17: All tests passed!
